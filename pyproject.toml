@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sonarqube-mcp-server"
+version = "0.0.0-dev"
+description = "Python port of the SonarSource SonarQube MCP Server"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "mcp>=1.2.0",
+  "httpx[http2]>=0.27",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.5",
+  "structlog>=24.4",
+  "python-json-logger>=2.0",
+  "anyio>=4.6",
+  "typing-extensions>=4.12",
+  "orjson>=3.10",
+  "certifi>=2024.8",
+  "python-multipart>=0.0.12",
+  "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=5.0",
+  "respx>=0.21",
+  "pytest-httpserver>=1.1",
+  "ruff>=0.7",
+  "mypy>=1.13",
+  "types-requests",
+]
+
+[project.scripts]
+sonarqube-mcp = "sonarqube_mcp.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sonarqube_mcp"]
+
+# ─── Ruff ─────────────────────────────────────────────────────────────────────
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+extend-select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# server.py contains verbatim instruction-string constants ported from Java text blocks
+"server.py" = ["E501"]
+
+# ─── Mypy ─────────────────────────────────────────────────────────────────────
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+pretty = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["mcp.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["respx.*"]
+ignore_missing_imports = true
+
+# ─── Pytest ───────────────────────────────────────────────────────────────────
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers --strict-config"
